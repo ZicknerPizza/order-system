@@ -41,12 +41,20 @@ import { RemainingCondiments } from './remaining-condiments';
           <app-bakery [condiments]="condiments()" />
         } @else {
           <!-- Service does not bake, the condiments take the place of the bakery -->
-          <app-remaining-condiments [orders]="store.orders()" [condiments]="condiments()" />
+          <app-remaining-condiments
+            [orders]="store.orders()"
+            [condiments]="condiments()"
+            [offered]="party().condiments"
+          />
         }
       </div>
       @if (store.canBake()) {
         <div class="col-xl-2 col-lg-3 d-none d-lg-block">
-          <app-remaining-condiments [orders]="store.orders()" [condiments]="condiments()" />
+          <app-remaining-condiments
+            [orders]="store.orders()"
+            [condiments]="condiments()"
+            [offered]="party().condiments"
+          />
         </div>
       }
     </div>

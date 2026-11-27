@@ -1,4 +1,4 @@
-import { Component, computed, inject, input } from '@angular/core';
+import { Component, computed, inject, input, signal } from '@angular/core';
 import { Condiment, CondimentId, hasId, Order, Status } from '../api/models';
 import { groupByCategory } from '../shared/condiments';
 import { KitchenStore } from './kitchen-store';
@@ -9,13 +9,25 @@ const OPEN_STATUS: Status[] = ['INACTIVE', 'WAITING', 'TOPPING'];
 /**
  * How many of the open orders need each condiment, so the kitchen sees what has to be prepared.
  * A condiment that ran out is marked here, it stays in the list until it is available again.
+ * The switch shows every condiment of the party, so one can be marked as empty before anybody ordered it.
  */
 @Component({
   selector: 'app-remaining-condiments',
   template: `
     <div class="card">
-      <div class="card-header">
-        <h3 class="card-title mb-0">Benötigte Zutaten</h3>
+      <div class="card-header d-flex align-items-center">
+        <h3 class="card-title mb-0 me-auto">Benötigte Zutaten</h3>
+        <div class="form-check form-switch mb-0" title="Alle bestellbaren Zutaten anzeigen">
+          <input
+            class="form-check-input"
+            type="checkbox"
+            role="switch"
+            id="showAllCondiments"
+            [checked]="showAll()"
+            (change)="showAll.set(!showAll())"
+          />
+          <label class="form-check-label" for="showAllCondiments">alle</label>
+        </div>
       </div>
       <ul class="list-group list-group-flush">
         @for (category of categories(); track category[0]) {
@@ -86,8 +98,11 @@ const OPEN_STATUS: Status[] = ['INACTIVE', 'WAITING', 'TOPPING'];
 export class RemainingCondiments {
   readonly orders = input.required<Order[]>();
   readonly condiments = input.required<Condiment[]>();
+  /** Condiments offered at the party */
+  readonly offered = input<CondimentId[]>([]);
 
   private readonly store = inject(KitchenStore);
+  protected readonly showAll = signal(false);
 
   protected readonly categories = computed(() => {
     const counts = countCondiments(this.orders());
@@ -99,7 +114,12 @@ export class RemainingCondiments {
           count: counts.get(condiment.id.value) ?? 0,
           soldOut: hasId(soldOut, condiment.id),
         }))
-        .filter((condiment) => condiment.count > 0 || condiment.soldOut),
+        .filter(
+          (condiment) =>
+            condiment.count > 0 ||
+            condiment.soldOut ||
+            (this.showAll() && hasId(this.offered(), condiment.id)),
+        ),
     );
   });
 
