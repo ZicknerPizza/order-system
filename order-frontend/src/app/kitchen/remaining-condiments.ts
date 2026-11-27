@@ -16,7 +16,7 @@ const OPEN_STATUS: Status[] = ['INACTIVE', 'WAITING', 'TOPPING'];
   template: `
     <div class="card">
       <div class="card-header d-flex align-items-center">
-        <h3 class="card-title mb-0 me-auto">Benötigte Zutaten</h3>
+        <h3 class="card-title mb-0 me-auto">Zutaten</h3>
         <div class="form-check form-switch mb-0" title="Alle bestellbaren Zutaten anzeigen">
           <input
             class="form-check-input"
