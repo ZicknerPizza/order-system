@@ -1,9 +1,12 @@
 import {
+  afterNextRender,
+  ChangeDetectorRef,
   Component,
   computed,
   effect,
   ElementRef,
   inject,
+  Injector,
   input,
   output,
   signal,
@@ -114,6 +117,8 @@ export class OrderCreateForm {
 
   private readonly orderApi = inject(OrderApi);
   private readonly notifications = inject(NotificationService);
+  private readonly injector = inject(Injector);
+  private readonly changeDetector = inject(ChangeDetectorRef);
 
   protected readonly show = signal(false);
   protected readonly isOpen = computed(() => this.show() || this.alwaysOpen());
@@ -152,7 +157,7 @@ export class OrderCreateForm {
           }
         });
       this.show.set(true);
-      scrollTo(0, 0);
+      this.scrollToTop();
     });
   }
 
@@ -226,13 +231,15 @@ export class OrderCreateForm {
           this.name = '';
           this.comment = '';
           this.selected = {};
+          // Plain fields, without signals the emptied form would not be drawn again
+          this.changeDetector.markForCheck();
           this.notifications.success(
             status === 'INACTIVE'
               ? 'Die Pizza wurde erfolgreich vorbestellt.'
               : 'Die Pizza wurde erfolgreich bestellt.',
           );
           this.ordered.emit();
-          scrollTo(0, 0);
+          this.scrollToTop();
         },
         error: (error: unknown) => {
           this.notifications.error(
@@ -242,9 +249,19 @@ export class OrderCreateForm {
                 'deine Internetverbindung und probiere es später nocheinmal.',
             ),
           );
-          scrollTo(0, 0);
+          this.scrollToTop();
         },
       });
+  }
+
+  /**
+   * Up to the message once it is shown. Without animation: Bootstrap 5 scrolls smoothly, and the form
+   * emptying at the same time could stop the scrolling halfway.
+   */
+  private scrollToTop(): void {
+    afterNextRender(() => window.scrollTo({ top: 0, behavior: 'instant' }), {
+      injector: this.injector,
+    });
   }
 }
 
