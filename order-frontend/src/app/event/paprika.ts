@@ -14,6 +14,8 @@ export interface PaprikaParty {
   uid: string;
   name: string;
   numberOfPizzas: number;
+  /** Category of the recipe in Paprika */
+  recipeCategory: string;
   categories: [string, PaprikaIngredient[]][];
 }
 
@@ -63,7 +65,7 @@ export async function paprikaRecipe(party: PaprikaParty, now = new Date()): Prom
     photo_hash: null,
     photo_data: null,
     photos: [],
-    categories: [],
+    categories: [party.recipeCategory],
     rating: 0,
     created: now.toISOString().substring(0, 19).replace('T', ' '),
   };

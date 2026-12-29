@@ -168,6 +168,8 @@ export class PartyEdit {
         uid: this.party()!.id.value,
         name: title,
         numberOfPizzas: Number(estimatedNumberOfPizzas) || 0,
+        // Name of the website, see index.html
+        recipeCategory: document.title,
         categories: this.categories.map(([category, rows]) => [
           category,
           rows

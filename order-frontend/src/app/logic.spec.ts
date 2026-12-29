@@ -237,6 +237,7 @@ describe('Paprika export', () => {
     uid: 'ab-1',
     name: 'Test',
     numberOfPizzas: 8,
+    recipeCategory: 'example.org',
     categories: [
       [
         'Käse',
@@ -292,6 +293,7 @@ describe('Paprika export', () => {
     ).json();
     expect(recipe.name).toBe('Test');
     expect(recipe.servings).toBe('8 Pizzen');
+    expect(recipe.categories).toEqual(['example.org']);
     expect(recipe.ingredients).toBe(paprikaIngredients(party));
   });
 });
