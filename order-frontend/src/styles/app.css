@@ -9,7 +9,7 @@ html {
 }
 
 /* Phones keep the 16px of Bootstrap 5: easier to read while ordering, and iOS zooms into smaller fields */
-@media (max-width: 767.98px) {
+@media screen and (max-width: 767.98px) {
     html {
         font-size: 16px;
     }

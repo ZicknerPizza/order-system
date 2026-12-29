@@ -1,5 +1,29 @@
 @media print {
 
+    /* Bootstrap 3 hid the navigation on paper by itself, Bootstrap 5 doesn't */
+    .navbar {
+        display: none;
+    }
+
+    /* A sheet counts as a small screen, the content would only be 540px wide */
+    .container {
+        max-width: none;
+    }
+
+    body {
+        color: #000;
+        background: none;
+    }
+
+    .table {
+        --bs-table-color: #000;
+        --bs-table-bg: transparent;
+    }
+
+    .table > :not(caption) > * > * {
+        padding: 5px;
+    }
+
     h1 {
         margin: 0;
         font-size: 16px;
@@ -58,6 +82,12 @@
         margin-bottom: 0.4em;
         float: left;
         font-weight: normal;
+        /* White text on a grey background, which browsers don't print */
+        color: #000 !important;
+        background: none !important;
+        border: 1px solid #000;
+        white-space: normal;
+        text-align: left;
     }
 }
 
