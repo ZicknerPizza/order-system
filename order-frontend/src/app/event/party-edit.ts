@@ -1,4 +1,4 @@
-import { DatePipe, DecimalPipe } from '@angular/common';
+import { DatePipe, DecimalPipe, formatDate } from '@angular/common';
 import {
   ChangeDetectorRef,
   Component,
@@ -25,7 +25,9 @@ import {
 import { AuthService, backendMessage } from '../auth/auth';
 import { CondimentCatalog, groupByCategory } from '../shared/condiments';
 import { NotificationService } from '../shared/notifications';
+import { doughFor } from './dough';
 import { EventTabs } from './event-tabs';
+import { paprikaRecipe } from './paprika';
 import { PartyCalculation } from './statistic';
 
 /** Estimated number of pizzas of a new party */
@@ -134,12 +136,57 @@ export class PartyEdit {
     return this.calculation().percentage(row, Number(this.model.blendStatistics));
   }
 
+  protected pizzasWith(row: CondimentRow): number {
+    return this.calculation().pizzasWith(
+      row,
+      Number(this.model.blendStatistics),
+      Number(this.model.estimatedNumberOfPizzas) || 0,
+    );
+  }
+
   protected amountCalculated(row: CondimentRow): number {
     return this.calculation().amountCalculated(
       row,
       Number(this.model.blendStatistics),
       Number(this.model.estimatedNumberOfPizzas) || 0,
     );
+  }
+
+  protected get dough() {
+    return doughFor(Number(this.model.estimatedNumberOfPizzas) || 0);
+  }
+
+  /** The shopping list as a recipe for the Paprika app, with the values currently in the form */
+  protected async exportPaprika(): Promise<void> {
+    const { name, date, estimatedNumberOfPizzas } = this.model;
+    const title = date ? `${name} am ${formatDate(date, 'dd.MM.yyyy', 'en')}` : name;
+    try {
+      const recipe = await paprikaRecipe({
+        uid: this.party()!.id.value,
+        name: title,
+        numberOfPizzas: Number(estimatedNumberOfPizzas) || 0,
+        categories: this.categories.map(([category, rows]) => [
+          category,
+          rows
+            .filter((row) => row.active)
+            .map((row) => ({
+              name: row.name,
+              unit: row.unit ?? '',
+              amount: parseAmount(row.amount),
+              amountCalculated: this.amountCalculated(row),
+            })),
+        ]),
+      });
+      const url = URL.createObjectURL(new Blob([recipe], { type: 'application/paprikarecipe' }));
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `${title.replace(/[\\/:*?"<>|]/g, '-')}.paprikarecipe`;
+      link.click();
+      // Safari still reads the file after the click
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+    } catch {
+      this.notifications.error('Der Export ist fehlgeschlagen.');
+    }
   }
 
   protected print(): void {
@@ -163,19 +210,18 @@ export class PartyEdit {
     };
 
     const party = this.party();
+    const id = party?.id ?? { value: crypto.randomUUID() };
     const result = party
-      ? this.partyApi.update(party.id, data)
-      : this.partyApi.create({
-          ...data,
-          id: { value: crypto.randomUUID() },
-          key: crypto.randomUUID().substring(0, 8),
-        });
+      ? this.partyApi.update(id, data)
+      : this.partyApi.create({ ...data, id, key: crypto.randomUUID().substring(0, 8) });
 
     result.subscribe({
       next: async () => {
         this.notifications.success('Erfolgreich gespeichert');
-        await this.router.navigate(['/event/list']);
-        window.scrollTo(0, 0);
+        if (!party) {
+          // The page stays open, saving again must not create the party a second time
+          await this.router.navigate(['/event/edit', id.value], { replaceUrl: true });
+        }
       },
       error: () => this.notifications.error('Speichern fehlgeschlagen'),
     });

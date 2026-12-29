@@ -39,6 +39,15 @@ export class NotificationService {
       <div class="alert alert-{{ notification.level }}">{{ notification.message }}</div>
     }
   `,
+  // Stays below the navigation, so the message is visible on a scrolled page as well
+  styles: `
+    :host {
+      display: block;
+      position: sticky;
+      top: 65px;
+      z-index: 1000;
+    }
+  `,
 })
 export class Notifications {
   protected readonly notifications = inject(NotificationService).notifications;

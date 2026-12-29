@@ -98,10 +98,10 @@
     <div class="print_only">
       <h2>Pizzateig für {{ model.estimatedNumberOfPizzas }} Pizzen (300 g Teiglinge)</h2>
       <ul class="recipe">
-        <li>{{ (1.5 / 8) * model.estimatedNumberOfPizzas | number: '1.1-1' }} kg Mehl</li>
-        <li>{{ (820 / 8) * model.estimatedNumberOfPizzas | number: '1.0-0' }} ml Wasser</li>
-        <li>{{ (40 / 12) * model.estimatedNumberOfPizzas | number: '1.0-0' }} g Hefe</li>
-        <li>{{ (30 / 8) * model.estimatedNumberOfPizzas | number: '1.0-0' }} g Salz</li>
+        <li>{{ dough.flourKg | number: '1.1-1' }} kg Mehl</li>
+        <li>{{ dough.waterMl | number: '1.0-0' }} ml Wasser</li>
+        <li>{{ dough.yeastG | number: '1.0-0' }} g Hefe</li>
+        <li>{{ dough.saltG | number: '1.0-0' }} g Salz</li>
       </ul>
       <h2>Weitere Gewürze</h2>
       <p>Oregano, Thymian, Majoran, Zimt, Pfeffer und Salz</p>
@@ -140,7 +140,8 @@
         <thead>
           <tr>
             <th class="td_center print_not">Aktiv</th>
-            <th class="td_center">%</th>
+            <th class="td_center print_not">%</th>
+            <th class="td_center">Pizzen</th>
             <th>{{ category[0] }}</th>
             <th class="td_right">je Pizza</th>
             <th class="td_right">nach Statistik</th>
@@ -158,7 +159,8 @@
                   type="checkbox"
                 />
               </td>
-              <td class="td_center">{{ percentage(row) | number: '1.1-1' }}</td>
+              <td class="td_center print_not">{{ percentage(row) | number: '1.1-1' }}</td>
+              <td class="td_center">{{ pizzasWith(row) | number: '1.1-1' }}</td>
               <td>{{ row.name }}</td>
               <td class="td_right">
                 @if (canEditAmountPerPizza) {
@@ -206,6 +208,9 @@
   </div>
   <div class="mb-3 td_right">
     @if (party()) {
+      <button type="button" class="btn btn-outline-secondary" (click)="exportPaprika()">
+        Für Paprika exportieren
+      </button>
       <button type="button" class="btn btn-outline-secondary" (click)="print()">Drucken</button>
     }
     <button type="submit" class="btn btn-primary">Speichern</button>

@@ -1,3 +1,4 @@
+import { paprikaIngredients, paprikaRecipe } from './event/paprika';
 import { Condiment, CondimentStatistic, Order } from './api/models';
 import { PartyCalculation } from './event/statistic';
 import { choosePizza } from './kitchen/bakery';
@@ -69,6 +70,10 @@ describe('PartyCalculation', () => {
   it('averages the medians of all ratings for the amount per pizza', () => {
     expect(calculation.amountPerPizza(cheese)).toBe((120 + 210) / 2);
     expect(calculation.amountPerPizza(ham)).toBe(0);
+  });
+
+  it('calculates the number of pizzas with a condiment', () => {
+    expect(calculation.pizzasWith(cheese, 0, 10)).toBe(5);
   });
 
   it('calculates the amount for the party', () => {
@@ -224,5 +229,51 @@ describe('choosePizza', () => {
 
   it('pairs the only two orders', () => {
     expect(names(choosePizza([order('a', [10]), order('b', [11])], bases))).toEqual(['a', 'b']);
+  });
+});
+
+describe('Paprika export', () => {
+  const party = {
+    uid: 'ab-1',
+    name: 'Test',
+    numberOfPizzas: 8,
+    categories: [
+      [
+        'Käse',
+        [
+          { name: 'Gouda', unit: 'g', amount: 200, amountCalculated: 99 },
+          { name: 'Mozzarella', unit: 'g', amount: null, amountCalculated: 160.46 },
+          { name: 'Parmesan', unit: 'g', amount: null, amountCalculated: 0 },
+        ],
+      ],
+      ['Fisch', []],
+    ] as [
+      string,
+      { name: string; unit: string; amount: number | null; amountCalculated: number }[],
+    ][],
+  };
+
+  it('takes the amount entered by hand, otherwise the calculated one', () => {
+    expect(paprikaIngredients(party).split('\n')).toEqual([
+      'Pizzateig:',
+      '1500 g Mehl',
+      '820 ml Wasser',
+      '27 g Hefe',
+      '30 g Salz',
+      'Käse:',
+      '200 g Gouda',
+      '160 g Mozzarella',
+      'Parmesan',
+    ]);
+  });
+
+  it('writes gzipped JSON', async () => {
+    const bytes = await paprikaRecipe(party);
+    const recipe = await new Response(
+      new Response(bytes).body!.pipeThrough(new DecompressionStream('gzip')),
+    ).json();
+    expect(recipe.name).toBe('Test');
+    expect(recipe.servings).toBe('8 Pizzen');
+    expect(recipe.ingredients).toBe(paprikaIngredients(party));
   });
 });

@@ -44,12 +44,14 @@ export class PartyCalculation {
     return medians.length === 0 ? 0 : medians.reduce((a, b) => a + b, 0) / medians.length;
   }
 
+  /** Expected number of pizzas with this condiment. */
+  pizzasWith(condiment: Condiment, blendStatistics: number, numberOfPizzas: number): number {
+    return (this.percentage(condiment, blendStatistics) * numberOfPizzas) / 100;
+  }
+
   amountCalculated(condiment: Condiment, blendStatistics: number, numberOfPizzas: number): number {
     return (
-      (this.percentage(condiment, blendStatistics) *
-        this.amountPerPizza(condiment) *
-        numberOfPizzas) /
-      100
+      this.pizzasWith(condiment, blendStatistics, numberOfPizzas) * this.amountPerPizza(condiment)
     );
   }
 }
