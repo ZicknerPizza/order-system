@@ -6,6 +6,7 @@ import {
   effect,
   inject,
   input,
+  signal,
   untracked,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -72,6 +73,9 @@ export class PartyEdit {
   };
   protected categories: [string, CondimentRow[]][] = [];
 
+  /** Leaves out inactive condiments, and the heading of a category without active ones */
+  protected readonly hideInactive = signal(false);
+
   /** The amount per pizza applies to all parties, so only admins change it */
   protected readonly canEditAmountPerPizza = inject(AuthService).hasRole('ADMIN');
 
@@ -134,6 +138,22 @@ export class PartyEdit {
 
   protected percentage(row: CondimentRow): number {
     return this.calculation().percentage(row, Number(this.model.blendStatistics));
+  }
+
+  protected shownCategories(): [string, CondimentRow[]][] {
+    if (!this.hideInactive()) {
+      return this.categories;
+    }
+    return this.categories
+      .map(([category, rows]): [string, CondimentRow[]] => [
+        category,
+        rows.filter((row) => row.active),
+      ])
+      .filter(([, rows]) => rows.length > 0);
+  }
+
+  protected hasActive(rows: CondimentRow[]): boolean {
+    return rows.some((row) => row.active);
   }
 
   protected pizzasWith(row: CondimentRow): number {

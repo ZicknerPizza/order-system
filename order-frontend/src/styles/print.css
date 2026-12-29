@@ -40,7 +40,8 @@
 
     .btn,
     .print_not {
-        display: none;
+        /* Bootstrap's display classes like d-flex are !important as well */
+        display: none !important;
     }
 
     ul,

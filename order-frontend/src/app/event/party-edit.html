@@ -137,11 +137,24 @@
       </ul>
     </div>
   </div>
-  <h2 class="print_not">Zutaten</h2>
+  <div class="d-flex align-items-center mb-2 print_not">
+    <h2 class="mb-0 me-auto">Zutaten</h2>
+    <div class="form-check form-switch mb-0">
+      <input
+        id="hideInactive"
+        type="checkbox"
+        role="switch"
+        class="form-check-input"
+        [checked]="hideInactive()"
+        (change)="hideInactive.set(!hideInactive())"
+      />
+      <label for="hideInactive" class="form-check-label">inaktive ausblenden</label>
+    </div>
+  </div>
   <div class="card panel-condiment">
     <table class="table table-sm">
-      @for (category of categories; track category[0]) {
-        <thead>
+      @for (category of shownCategories(); track category[0]) {
+        <thead [class.print_not]="!hasActive(category[1])">
           <tr>
             <th class="td_center print_not">Aktiv</th>
             <th class="td_center print_not">%</th>
