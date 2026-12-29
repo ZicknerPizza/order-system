@@ -1,4 +1,4 @@
-import { doughFor } from './dough';
+import { DOUGH_STEPS, doughFor, MORE_SPICES, roundAmount } from './dough';
 
 /** One condiment of the shopping list */
 export interface PaprikaIngredient {
@@ -17,27 +17,26 @@ export interface PaprikaParty {
   categories: [string, PaprikaIngredient[]][];
 }
 
-/** One line per ingredient, Paprika shows lines ending with a colon as headings. */
+/** Category of the condiments that go to the other spices */
+const SPICE_CATEGORY = 'Gewürze';
+
+/** One line per ingredient in three blocks: dough, condiments and all spices. */
 export function paprikaIngredients(party: PaprikaParty): string {
-  const sections = party.categories
-    .filter(([, ingredients]) => ingredients.length > 0)
-    .map(([category, ingredients]) => [
-      `${category}:`,
-      ...ingredients.map(({ name, unit, amount, amountCalculated }) =>
-        ingredientLine(amount ?? round(amountCalculated), unit, name, amount !== null),
-      ),
-    ]);
-  if (party.numberOfPizzas > 0) {
-    const dough = doughFor(party.numberOfPizzas);
-    sections.unshift([
-      'Pizzateig:',
-      ingredientLine(round(dough.flourKg * 1000), 'g', 'Mehl'),
-      ingredientLine(round(dough.waterMl), 'ml', 'Wasser'),
-      ingredientLine(round(dough.yeastG), 'g', 'Hefe'),
-      ingredientLine(round(dough.saltG), 'g', 'Salz'),
-    ]);
-  }
-  return sections.flat().join('\n');
+  const lines = (spices: boolean) =>
+    party.categories
+      .filter(([category]) => (category === SPICE_CATEGORY) === spices)
+      .flatMap(([, ingredients]) => ingredients.map(ingredientLine));
+  const spiceNames = party.categories
+    .filter(([category]) => category === SPICE_CATEGORY)
+    .flatMap(([, ingredients]) => ingredients.map(({ name }) => name));
+  return [
+    party.numberOfPizzas > 0 ? doughFor(party.numberOfPizzas) : [],
+    lines(false),
+    [...lines(true), ...MORE_SPICES.filter((name) => !spiceNames.includes(name))],
+  ]
+    .filter((block) => block.length > 0)
+    .map((block) => block.join('\n'))
+    .join('\n\n');
 }
 
 /** Content of a .paprikarecipe file: the recipe as JSON, compressed with gzip. */
@@ -47,9 +46,8 @@ export async function paprikaRecipe(party: PaprikaParty, now = new Date()): Prom
     name: party.name,
     servings: party.numberOfPizzas > 0 ? `${party.numberOfPizzas} Pizzen` : '',
     ingredients: paprikaIngredients(party),
-    directions:
-      'Den Teig in Teiglinge zu je 300 g teilen, ausrollen, nach Wunsch belegen und backen.',
-    notes: 'Weitere Gewürze: Oregano, Thymian, Majoran, Zimt, Pfeffer und Salz',
+    directions: DOUGH_STEPS.join('\n\n'),
+    notes: '',
     // Paprika writes all fields into its own exports, so none is left out here
     description: '',
     nutritional_info: '',
@@ -83,11 +81,9 @@ export async function paprikaRecipe(party: PaprikaParty, now = new Date()): Prom
 }
 
 /** Without a known amount only the name, a zero entered by hand stays visible */
-function ingredientLine(amount: number, unit: string, name: string, showZero = false): string {
-  return amount === 0 && !showZero ? name : [amount, unit, name].filter((p) => p !== '').join(' ');
-}
-
-/** Nobody weighs tenths of a gram, only small amounts keep one decimal place */
-function round(amount: number): number {
-  return amount >= 10 ? Math.round(amount) : Math.round(amount * 10) / 10;
+function ingredientLine({ name, unit, amount, amountCalculated }: PaprikaIngredient): string {
+  const value = amount ?? roundAmount(amountCalculated);
+  return amount === null && value === 0
+    ? name
+    : [value, unit, name].filter((part) => part !== '').join(' ');
 }

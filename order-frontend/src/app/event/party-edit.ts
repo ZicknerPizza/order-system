@@ -25,7 +25,7 @@ import {
 import { AuthService, backendMessage } from '../auth/auth';
 import { CondimentCatalog, groupByCategory } from '../shared/condiments';
 import { NotificationService } from '../shared/notifications';
-import { doughFor } from './dough';
+import { DOUGH_STEPS, doughFor, MORE_SPICES } from './dough';
 import { EventTabs } from './event-tabs';
 import { paprikaRecipe } from './paprika';
 import { PartyCalculation } from './statistic';
@@ -152,7 +152,10 @@ export class PartyEdit {
     );
   }
 
-  protected get dough() {
+  protected readonly doughSteps = DOUGH_STEPS;
+  protected readonly moreSpices = MORE_SPICES.join(', ');
+
+  protected get dough(): string[] {
     return doughFor(Number(this.model.estimatedNumberOfPizzas) || 0);
   }
 

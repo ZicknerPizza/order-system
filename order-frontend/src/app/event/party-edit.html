@@ -98,13 +98,17 @@
     <div class="print_only">
       <h2>Pizzateig für {{ model.estimatedNumberOfPizzas }} Pizzen (300 g Teiglinge)</h2>
       <ul class="recipe">
-        <li>{{ dough.flourKg | number: '1.1-1' }} kg Mehl</li>
-        <li>{{ dough.waterMl | number: '1.0-0' }} ml Wasser</li>
-        <li>{{ dough.yeastG | number: '1.0-0' }} g Hefe</li>
-        <li>{{ dough.saltG | number: '1.0-0' }} g Salz</li>
+        @for (line of dough; track line) {
+          <li>{{ line }}</li>
+        }
       </ul>
+      <ol>
+        @for (step of doughSteps; track step) {
+          <li>{{ step }}</li>
+        }
+      </ol>
       <h2>Weitere Gewürze</h2>
-      <p>Oregano, Thymian, Majoran, Zimt, Pfeffer und Salz</p>
+      <p>{{ moreSpices }}</p>
       <h2>Kommentare</h2>
     </div>
     @for (order of orders() ?? []; track order.orderId.value) {

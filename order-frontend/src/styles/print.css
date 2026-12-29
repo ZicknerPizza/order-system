@@ -43,7 +43,8 @@
         display: none;
     }
 
-    ul {
+    ul,
+    ol {
         padding-left: 15px;
     }
 

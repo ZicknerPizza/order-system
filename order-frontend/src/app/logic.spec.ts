@@ -247,23 +247,41 @@ describe('Paprika export', () => {
         ],
       ],
       ['Fisch', []],
+      [
+        'Gewürze',
+        [
+          { name: 'Chili', unit: 'g', amount: 5, amountCalculated: 1 },
+          { name: 'Oregano', unit: 'g', amount: null, amountCalculated: 2.04 },
+        ],
+      ],
+      ['frische Kräuter', [{ name: 'Basilikum', unit: 'g', amount: 10, amountCalculated: 1 }]],
     ] as [
       string,
       { name: string; unit: string; amount: number | null; amountCalculated: number }[],
     ][],
   };
 
-  it('takes the amount entered by hand, otherwise the calculated one', () => {
+  it('lists dough, condiments and spices, amounts entered by hand first', () => {
     expect(paprikaIngredients(party).split('\n')).toEqual([
-      'Pizzateig:',
-      '1500 g Mehl',
-      '820 ml Wasser',
-      '27 g Hefe',
-      '30 g Salz',
-      'Käse:',
+      '500 g Dinkelmehl dunkel (Type 1050)',
+      '1000 g Dinkelmehl hell (Type 630)',
+      '865 g Wasser',
+      '45 g Zitronensaft',
+      '20 g Salz',
+      '14 g Frischhefe',
+      '',
       '200 g Gouda',
       '160 g Mozzarella',
       'Parmesan',
+      '10 g Basilikum',
+      '',
+      '5 g Chili',
+      '2 g Oregano',
+      'Thymian',
+      'Majoran',
+      'Zimt',
+      'Pfeffer',
+      'Salz',
     ]);
   });
 
